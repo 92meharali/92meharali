@@ -1,5 +1,6 @@
 import json
 import subprocess
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -15,27 +16,11 @@ PROJECTS = {
     "microsoft": "Microsoft",
     "quantinuum": "Quantinuum",
 }
-SIMPLE_ICONS = "https://cdn.simpleicons.org"
-LOGOS = {
-    "qiskit": f"{SIMPLE_ICONS}/qiskit/6929C4",
-    "rizinorg": "https://raw.githubusercontent.com/rizinorg/cutter/dev/src/img/cutter.svg",
-    "nvidia": f"{SIMPLE_ICONS}/nvidia/76B900",
-    "google-deepmind": (
-        "https://storage.googleapis.com/gdm-deepmind-com-prod-public/icons/google_deepmind_48dp.svg"
-    ),
-    "nasa": "https://www.nasa.gov/wp-content/themes/nasa/assets/images/nasa-logo.svg",
-    "quantinuum": (
-        "https://cdn.prod.website-files.com/669960f53cd73aedb80c8eea/"
-        "66a27a37f62ba0a84127843e_quantinuum_favicon.png"
-    ),
-}
-DEFAULT_LOGO = f"{SIMPLE_ICONS}/github/818B98"
 HIDDEN_REPOSITORIES = {"nuqs-org/nuqs", "stfc/qiskit-machine-learning"}
-BADGE_DIR = Path(".github/contribution-badges")
-STATUSES = {
-    "merged": ("Merged", 62, "#E7F5EE", "#176448"),
-    "open": ("Under review", 91, "#F0ECFA", "#574390"),
-}
+FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
+CARD_DIR = Path(".github/contribution-cards")
+LOGO_DIR = Path(".github/contribution-logos")
+CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 74
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
 
@@ -95,9 +80,9 @@ def card_url(status, owner, pull_requests, repositories):
         return pull_requests[0]["html_url"]
     repositories = sorted({repository(pr) for pr in pull_requests} or repositories)
     scopes = []
-    if status == "open":
+    if status == "open" and not any(pr["draft"] for pr in pull_requests):
         scopes.append("draft:false")
-    elif owner not in PROJECTS:
+    elif status == "merged" and owner not in PROJECTS:
         scopes.append(f"merged:>={DISCOVERY_START}")
     if len(repositories) == 1:
         query = pull_request_query(status, " ".join(scopes)).strip()
@@ -107,24 +92,39 @@ def card_url(status, owner, pull_requests, repositories):
     return "https://github.com/search?" + urlencode({"q": query, "type": "pullrequests"})
 
 
-def status_badge(status, count, badges):
-    label, base_width, background, color = STATUSES[status]
-    if not count:
-        background, color = "#ECEFF3", "#505C6B"
-    width = base_width + 7 * (len(str(count)) - 1)
-    path = BADGE_DIR / f"{status}-{count}.svg"
-    badges[path] = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" '
-        f'viewBox="0 0 {width} 20">\n'
-        f'  <rect width="{width}" height="20" rx="10" fill="{background}"/>\n'
-        f'  <text x="{width / 2}" y="13.5" text-anchor="middle" fill="{color}" '
-        'font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600">'
-        f'{label} {count}</text>\n</svg>\n'
+def logo_data(owner):
+    path = LOGO_DIR / (f"{owner}.png" if owner == "quantinuum" else f"{owner}.svg")
+    if not path.is_file():
+        path = LOGO_DIR / "github.svg"
+    mime = "image/png" if path.suffix == ".png" else "image/svg+xml"
+    return f"data:{mime};base64,{b64encode(path.read_bytes()).decode('ascii')}"
+
+
+def card_contents(owner, name, labels):
+    title = name if len(name) <= 21 else name[:20].rstrip() + "…"
+    return (
+        '  <style>\n'
+        '    .surface{fill:#f6f8fa;stroke:#d8dee4}.title{fill:#1f2328}'
+        '.merged{fill:#1a6349}.open{fill:#544180}.empty{fill:#59636e}\n'
+        '    @media (prefers-color-scheme: dark){'
+        '.surface{fill:#161b22;stroke:#30363d}.title{fill:#e6edf3}'
+        '.merged{fill:#7ee2ba}.open{fill:#c5b1ff}.empty{fill:#a0aab5}}\n'
+        '  </style>\n'
+        f'  <rect class="surface" x="0.5" y="2.5" width="{CARD_WIDTH - 1}" '
+        f'height="{CARD_HEIGHT - 7}" rx="10"/>\n'
+        f'  <image x="10" y="10" width="26" height="26" href="{logo_data(owner)}"/>\n'
+        '  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">\n'
+        f'    <text class="title" x="44" y="28" font-size="12">{escape(title)}</text>\n'
+        + "".join(
+            f'    <text class="{status if count else "empty"}" x="{x}" y="50" '
+            f'font-size="11">{label} {count}</text>\n'
+            for (status, label, count), x in zip(labels, (11, CARD_SPLIT + 7))
+        )
+        + "  </g>\n"
     )
-    return f'<img src="{path.as_posix()}" width="{width}" height="20" alt="{count} {label.lower()}">'
 
 
-def render_grid(merged, opened, badges):
+def render_grid(merged, opened, images):
     groups = {}
     for status, pull_requests in (("merged", merged), ("open", opened)):
         for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
@@ -136,33 +136,43 @@ def render_grid(merged, opened, badges):
     cards = []
     ordered_groups = sorted(groups.items(), key=lambda group: -len(group[1]["merged"]))
     for (owner, name), by_status in ordered_groups:
-        logo = LOGOS.get(owner, DEFAULT_LOGO)
         repositories = {repository(pr) for prs in by_status.values() for pr in prs}
+        opens = by_status["open"]
+        open_label = "Under review"
+        if any(pr["draft"] for pr in opens):
+            open_label = "Draft" if all(pr["draft"] for pr in opens) else "Open"
+        labels = (("merged", "Merged", len(by_status["merged"])), ("open", open_label, len(opens)))
+        contents = card_contents(owner, name, labels)
+        key = owner if owner in PROJECTS else min(repositories).lower().replace("/", "--")
         links = []
-        for status, prs in by_status.items():
-            url = escape(card_url(status, owner, prs, repositories), quote=True)
-            links.append(f'<a href="{url}">{status_badge(status, len(prs), badges)}</a>')
-        cards.append(
-            '    <td valign="top" width="175">\n'
-            f'      <img src="{logo}" width="20" height="20" alt="">&nbsp; '
-            f'<strong>{escape(name)}</strong><br>\n'
-            f'      {" ".join(links)}\n'
-            '    </td>'
-        )
-
-    # GitHub shades every second row within each tbody.
-    row_groups = [
-        "  <tbody><tr>\n" + "\n".join(cards[index:index + 3]) + "\n  </tr></tbody>"
-        for index in range(0, len(cards), 3)
-    ]
-    if not row_groups:
+        # Two SVG viewports form one card while giving each count its own HTML link.
+        for (status, label, count), (x, width) in zip(
+            labels, ((0, CARD_SPLIT), (CARD_SPLIT, CARD_WIDTH - CARD_SPLIT))
+        ):
+            path = CARD_DIR / f"{key}-{status}.svg"
+            images[path] = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{CARD_HEIGHT}" '
+                f'viewBox="{x} 0 {width} {CARD_HEIGHT}">\n{contents}</svg>\n'
+            )
+            url = escape(card_url(status, owner, by_status[status], repositories), quote=True)
+            alt = escape(f"{name}, {count} {label.lower()}", quote=True)
+            links.append(
+                f'<a href="{url}"><img src="{path.as_posix()}" width="{width}" '
+                f'height="{CARD_HEIGHT}" alt="{alt}"></a>'
+            )
+        # Group the two links so narrow viewports wrap whole cards.
+        cards.append("<ruby>" + "".join(links) + "<rt></rt></ruby>")
+    if not cards:
         return ""
-    return "\n<table>\n" + "\n".join(row_groups) + "\n</table>\n"
+    return "\n<p>\n" + "\n".join(cards) + "\n</p>\n"
 
 
 def main():
     organizations = " ".join(f"org:{owner}" for owner in PROJECTS)
-    opened = search_pull_requests("open", f"-user:{AUTHOR} draft:false")
+    opened = [
+        pr for pr in search_pull_requests("open", f"-user:{AUTHOR}")
+        if not pr["draft"] or (repository(pr).lower(), pr["number"]) in FEATURED_DRAFTS
+    ]
     discovered_merges = search_pull_requests(
         "merged", f"-user:{AUTHOR} merged:>={DISCOVERY_START}"
     )
@@ -173,15 +183,15 @@ def main():
     )
     under_review = [
         pr for pr in opened
-        if not pr["draft"] and pr["id"] not in merged and repository(pr) in eligible
+        if pr["id"] not in merged and repository(pr) in eligible
     ]
-    badges = {}
-    readme = "### Open-source contributions\n" + render_grid(merged.values(), under_review, badges)
-    BADGE_DIR.mkdir(exist_ok=True)
-    for path, svg in badges.items():
+    images = {}
+    readme = "### Open-source contributions\n" + render_grid(merged.values(), under_review, images)
+    CARD_DIR.mkdir(exist_ok=True)
+    for path, svg in images.items():
         path.write_text(svg, encoding="utf-8")
-    for path in BADGE_DIR.glob("*.svg"):
-        if path not in badges:
+    for path in CARD_DIR.glob("*.svg"):
+        if path not in images:
             path.unlink()
     Path("README.md").write_text(readme, encoding="utf-8")
 

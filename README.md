@@ -1,32 +1,11 @@
 ### Open-source contributions
 
-<table>
-  <tbody><tr>
-    <td valign="top" width="175">
-      <img src="https://cdn.simpleicons.org/qiskit/6929C4" width="20" height="20" alt="">&nbsp; <strong>IBM Qiskit</strong><br>
-      <a href="https://github.com/Qiskit/qiskit/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-3.svg" width="62" height="20" alt="3 merged"></a> <a href="https://github.com/Qiskit/qiskit/pull/17643"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-    <td valign="top" width="175">
-      <img src="https://raw.githubusercontent.com/rizinorg/cutter/dev/src/img/cutter.svg" width="20" height="20" alt="">&nbsp; <strong>Rizin Cutter</strong><br>
-      <a href="https://github.com/rizinorg/cutter/pull/3691"><img src=".github/contribution-badges/merged-1.svg" width="62" height="20" alt="1 merged"></a> <a href="https://github.com/rizinorg/cutter/pull/3704"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-    <td valign="top" width="175">
-      <img src="https://cdn.simpleicons.org/nvidia/76B900" width="20" height="20" alt="">&nbsp; <strong>NVIDIA</strong><br>
-      <a href="https://github.com/NVIDIA/stdexec/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/NVIDIA/stdexec/pull/2675"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-  </tr></tbody>
-  <tbody><tr>
-    <td valign="top" width="175">
-      <img src="https://storage.googleapis.com/gdm-deepmind-com-prod-public/icons/google_deepmind_48dp.svg" width="20" height="20" alt="">&nbsp; <strong>Google DeepMind</strong><br>
-      <a href="https://github.com/google-deepmind/clrs/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/google-deepmind/clrs/pull/195"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-    <td valign="top" width="175">
-      <img src="https://www.nasa.gov/wp-content/themes/nasa/assets/images/nasa-logo.svg" width="20" height="20" alt="">&nbsp; <strong>NASA</strong><br>
-      <a href="https://github.com/nasa/oceandata-notebooks/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/nasa/oceandata-notebooks/pull/247"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-    <td valign="top" width="175">
-      <img src="https://cdn.prod.website-files.com/669960f53cd73aedb80c8eea/66a27a37f62ba0a84127843e_quantinuum_favicon.png" width="20" height="20" alt="">&nbsp; <strong>Quantinuum</strong><br>
-      <a href="https://github.com/Quantinuum/tket/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/Quantinuum/tket/pull/2306"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-  </tr></tbody>
-</table>
+<p>
+<ruby><a href="https://github.com/Qiskit/qiskit/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/qiskit-merged.svg" width="74" height="65" alt="IBM Qiskit, 3 merged"></a><a href="https://github.com/Qiskit/qiskit/pull/17643"><img src=".github/contribution-cards/qiskit-open.svg" width="96" height="65" alt="IBM Qiskit, 1 under review"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/rizinorg/cutter/pull/3691"><img src=".github/contribution-cards/rizinorg-merged.svg" width="74" height="65" alt="Rizin Cutter, 1 merged"></a><a href="https://github.com/rizinorg/cutter/pull/3704"><img src=".github/contribution-cards/rizinorg-open.svg" width="96" height="65" alt="Rizin Cutter, 1 under review"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/microsoft/qdk/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/microsoft-merged.svg" width="74" height="65" alt="Microsoft, 0 merged"></a><a href="https://github.com/microsoft/qdk/pull/4545"><img src=".github/contribution-cards/microsoft-open.svg" width="96" height="65" alt="Microsoft, 1 draft"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/NVIDIA/stdexec/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/nvidia-merged.svg" width="74" height="65" alt="NVIDIA, 0 merged"></a><a href="https://github.com/NVIDIA/stdexec/pull/2675"><img src=".github/contribution-cards/nvidia-open.svg" width="96" height="65" alt="NVIDIA, 1 under review"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/google-deepmind/clrs/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/google-deepmind-merged.svg" width="74" height="65" alt="Google DeepMind, 0 merged"></a><a href="https://github.com/google-deepmind/clrs/pull/195"><img src=".github/contribution-cards/google-deepmind-open.svg" width="96" height="65" alt="Google DeepMind, 1 under review"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/nasa/oceandata-notebooks/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/nasa-merged.svg" width="74" height="65" alt="NASA, 0 merged"></a><a href="https://github.com/nasa/oceandata-notebooks/pull/247"><img src=".github/contribution-cards/nasa-open.svg" width="96" height="65" alt="NASA, 1 under review"></a><rt></rt></ruby>
+<ruby><a href="https://github.com/Quantinuum/tket/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-cards/quantinuum-merged.svg" width="74" height="65" alt="Quantinuum, 0 merged"></a><a href="https://github.com/Quantinuum/tket/pull/2306"><img src=".github/contribution-cards/quantinuum-open.svg" width="96" height="65" alt="Quantinuum, 1 under review"></a><rt></rt></ruby>
+</p>
