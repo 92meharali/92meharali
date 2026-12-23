@@ -22,7 +22,7 @@ HIDDEN_REPOSITORIES = {"stfc/qiskit-machine-learning"}
 FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
-CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 54
+CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 48
 DESKTOP_CARD_WIDTH = 24.5
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
@@ -111,9 +111,9 @@ def card_slice(owner, name, status, label, count):
     left = status == "merged"
     surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
     logo_size = 38 if owner == "nasa" else 30
-    logo_y = 23 - logo_size // 2
+    logo_x, logo_y = 29 - logo_size // 2, 23 - logo_size // 2
     logo = (
-        f'  <image style="x:calc(100% - {logo_size + 3}px)" y="{logo_y}" '
+        f'  <image x="{logo_x}" y="{logo_y}" '
         f'width="{logo_size}" height="{logo_size}" '
         f'href="{logo_data(owner)}"/>\n'
         if left else ""
@@ -121,10 +121,10 @@ def card_slice(owner, name, status, label, count):
     title = name if len(name) <= 17 else name[:16].rstrip() + "…"
     title_size = 11 if len(title) > 14 else 12
     heading = (
-        f'    <text class="title" x="4" y="28" font-size="{title_size}">{escape(title)}</text>\n'
+        f'    <text class="title" x="3" y="28" font-size="{title_size}">{escape(title)}</text>\n'
         if not left else ""
     )
-    status_size = (9 if count >= 100 else 10) if left else 11
+    status_size = (8 if count >= 100 else 9) if left else 11
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">\n'
         '  <style>\n'
