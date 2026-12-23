@@ -30,10 +30,7 @@ LOGOS = {
     ),
 }
 DEFAULT_LOGO = f"{SIMPLE_ICONS}/github/818B98"
-REPOSITORY_NAMES = {
-    "nuqs-org/nuqs": "Nuqs",
-    "stfc/qiskit-machine-learning": "Qiskit Machine Learning",
-}
+HIDDEN_REPOSITORIES = {"nuqs-org/nuqs", "stfc/qiskit-machine-learning"}
 BADGE_DIR = Path(".github/contribution-badges")
 STATUSES = {
     "merged": ("Merged", 62, "#E7F5EE", "#176448"),
@@ -63,7 +60,7 @@ def search_pull_requests(status, qualifiers):
         for page in pages
     ):
         raise RuntimeError(f"GitHub returned incomplete {status} PR results")
-    return results
+    return [pr for pr in results if repository(pr).lower() not in HIDDEN_REPOSITORIES]
 
 
 def repository(pr):
@@ -133,7 +130,7 @@ def render_grid(merged, opened, badges):
         for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
             slug = repository(pr)
             owner = slug.split("/")[0].lower()
-            name = PROJECTS.get(owner, REPOSITORY_NAMES.get(slug.lower(), slug))
+            name = PROJECTS.get(owner, slug)
             groups.setdefault((owner, name), {"merged": [], "open": []})[status].append(pr)
 
     cards = []

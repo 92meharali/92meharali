@@ -29,14 +29,4 @@
       <a href="https://github.com/Quantinuum/tket/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/Quantinuum/tket/pull/2306"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
     </td>
   </tr>
-  <tr>
-    <td valign="top" width="175">
-      <img src="https://cdn.simpleicons.org/github/818B98" width="20" height="20" alt="">&nbsp; <strong>Nuqs</strong><br>
-      <a href="https://github.com/nuqs-org/nuqs/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged+merged%3A%3E%3D2026-12-23T19%3A28%3A08%2B00%3A00"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/nuqs-org/nuqs/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Aopen+draft%3Afalse"><img src=".github/contribution-badges/open-5.svg" width="91" height="20" alt="5 under review"></a>
-    </td>
-    <td valign="top" width="175">
-      <img src="https://cdn.simpleicons.org/github/818B98" width="20" height="20" alt="">&nbsp; <strong>Qiskit Machine Learning</strong><br>
-      <a href="https://github.com/stfc/qiskit-machine-learning/pulls?q=author%3A92meharali+is%3Apr+is%3Apublic+is%3Amerged+merged%3A%3E%3D2026-12-23T19%3A28%3A08%2B00%3A00"><img src=".github/contribution-badges/merged-0.svg" width="62" height="20" alt="0 merged"></a> <a href="https://github.com/stfc/qiskit-machine-learning/pull/1046"><img src=".github/contribution-badges/open-1.svg" width="91" height="20" alt="1 under review"></a>
-    </td>
-  </tr>
 </table>
