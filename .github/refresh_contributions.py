@@ -30,6 +30,15 @@ LOGOS = {
     ),
 }
 DEFAULT_LOGO = f"{SIMPLE_ICONS}/github/818B98"
+REPOSITORY_NAMES = {
+    "nuqs-org/nuqs": "Nuqs",
+    "stfc/qiskit-machine-learning": "Qiskit Machine Learning",
+}
+BADGE_DIR = Path(".github/contribution-badges")
+STATUSES = {
+    "merged": ("Merged", 62, "#E7F5EE", "#176448"),
+    "open": ("Under review", 91, "#F0ECFA", "#574390"),
+}
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
 
@@ -84,10 +93,10 @@ def eligible_repositories(pull_requests):
     return eligible
 
 
-def card_url(status, owner, pull_requests):
+def card_url(status, owner, pull_requests, repositories):
     if len(pull_requests) == 1:
         return pull_requests[0]["html_url"]
-    repositories = sorted({repository(pr) for pr in pull_requests})
+    repositories = sorted({repository(pr) for pr in pull_requests} or repositories)
     scopes = []
     if status == "open":
         scopes.append("draft:false")
@@ -101,28 +110,46 @@ def card_url(status, owner, pull_requests):
     return "https://github.com/search?" + urlencode({"q": query, "type": "pullrequests"})
 
 
-def render_section(heading, status, pull_requests):
-    if not pull_requests:
-        return ""
+def status_badge(status, count, badges):
+    label, base_width, background, color = STATUSES[status]
+    if not count:
+        background, color = "#ECEFF3", "#505C6B"
+    width = base_width + 7 * (len(str(count)) - 1)
+    path = BADGE_DIR / f"{status}-{count}.svg"
+    badges[path] = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" '
+        f'viewBox="0 0 {width} 20">\n'
+        f'  <rect width="{width}" height="20" rx="10" fill="{background}"/>\n'
+        f'  <text x="{width / 2}" y="13.5" text-anchor="middle" fill="{color}" '
+        'font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600">'
+        f'{label} {count}</text>\n</svg>\n'
+    )
+    return f'<img src="{path.as_posix()}" width="{width}" height="20" alt="{count} {label.lower()}">'
+
+
+def render_grid(merged, opened, badges):
     groups = {}
-    for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
-        slug = repository(pr)
-        owner = slug.split("/")[0].lower()
-        name = PROJECTS.get(owner, slug)
-        groups.setdefault((owner, name), []).append(pr)
+    for status, pull_requests in (("merged", merged), ("open", opened)):
+        for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
+            slug = repository(pr)
+            owner = slug.split("/")[0].lower()
+            name = PROJECTS.get(owner, REPOSITORY_NAMES.get(slug.lower(), slug))
+            groups.setdefault((owner, name), {"merged": [], "open": []})[status].append(pr)
 
     cards = []
-    for (owner, name), prs in groups.items():
-        url = escape(card_url(status, owner, prs), quote=True)
+    ordered_groups = sorted(groups.items(), key=lambda group: -len(group[1]["merged"]))
+    for (owner, name), by_status in ordered_groups:
         logo = LOGOS.get(owner, DEFAULT_LOGO)
-        count = "1 PR" if len(prs) == 1 else f"{len(prs)} PRs"
+        repositories = {repository(pr) for prs in by_status.values() for pr in prs}
+        links = []
+        for status, prs in by_status.items():
+            url = escape(card_url(status, owner, prs, repositories), quote=True)
+            links.append(f'<a href="{url}">{status_badge(status, len(prs), badges)}</a>')
         cards.append(
-            '    <td align="center" valign="top" width="140">\n'
-            f'      <a href="{url}">\n'
-            f'        <img src="{logo}" width="28" height="28" alt=""><br>\n'
-            f'        <strong>{escape(name)}</strong><br>\n'
-            f'        <sub>{count}</sub>\n'
-            '      </a>\n'
+            '    <td valign="top" width="175">\n'
+            f'      <img src="{logo}" width="20" height="20" alt="">&nbsp; '
+            f'<strong>{escape(name)}</strong><br>\n'
+            f'      {" ".join(links)}\n'
             '    </td>'
         )
 
@@ -130,7 +157,9 @@ def render_section(heading, status, pull_requests):
         "  <tr>\n" + "\n".join(cards[index:index + 3]) + "\n  </tr>"
         for index in range(0, len(cards), 3)
     ]
-    return f"\n#### {heading}\n\n<table>\n" + "\n".join(rows) + "\n</table>\n"
+    if not rows:
+        return ""
+    return "\n<table>\n" + "\n".join(rows) + "\n</table>\n"
 
 
 def main():
@@ -148,9 +177,14 @@ def main():
         pr for pr in opened
         if not pr["draft"] and pr["id"] not in merged and repository(pr) in eligible
     ]
-    readme = "### Open-source contributions\n"
-    readme += render_section("Merged", "merged", merged.values())
-    readme += render_section("Under review", "open", under_review)
+    badges = {}
+    readme = "### Open-source contributions\n" + render_grid(merged.values(), under_review, badges)
+    BADGE_DIR.mkdir(exist_ok=True)
+    for path, svg in badges.items():
+        path.write_text(svg, encoding="utf-8")
+    for path in BADGE_DIR.glob("*.svg"):
+        if path not in badges:
+            path.unlink()
     Path("README.md").write_text(readme, encoding="utf-8")
 
 
