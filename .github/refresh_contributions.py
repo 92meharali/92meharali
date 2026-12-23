@@ -112,8 +112,11 @@ def card_slice(owner, name, status, label, count):
     surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
     title_offset = 100 * CARD_SPLIT / (CARD_WIDTH - CARD_SPLIT)
     title_shift = "" if left else f' style="transform:translateX(-{title_offset:.6f}%)"'
+    logo_size = 38 if owner == "nasa" else 30
+    logo_x, logo_y = 24 - logo_size // 2, 23 - logo_size // 2
     logo = (
-        f'  <image x="9" y="8" width="30" height="30" href="{logo_data(owner)}"/>\n'
+        f'  <image x="{logo_x}" y="{logo_y}" width="{logo_size}" height="{logo_size}" '
+        f'href="{logo_data(owner)}"/>\n'
         if left else ""
     )
     return (
