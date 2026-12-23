@@ -22,7 +22,7 @@ HIDDEN_REPOSITORIES = {"stfc/qiskit-machine-learning"}
 FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
-CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 48
+CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 74
 DESKTOP_CARD_WIDTH = 24.5
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
@@ -111,20 +111,19 @@ def card_slice(owner, name, status, label, count):
     left = status == "merged"
     surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
     logo_size = 38 if owner == "nasa" else 30
-    logo_x, logo_y = 29 - logo_size // 2, 23 - logo_size // 2
+    logo_x, logo_y = 24 - logo_size // 2, 23 - logo_size // 2
     logo = (
         f'  <image x="{logo_x}" y="{logo_y}" '
         f'width="{logo_size}" height="{logo_size}" '
         f'href="{logo_data(owner)}"/>\n'
         if left else ""
     )
-    title = name if len(name) <= 17 else name[:16].rstrip() + "…"
-    title_size = 11 if len(title) > 14 else 12
-    heading = (
-        f'    <text class="title" x="3" y="28" font-size="{title_size}">{escape(title)}</text>\n'
-        if not left else ""
+    title = name if len(name) <= 21 else name[:20].rstrip() + "…"
+    title_offset = 100 * CARD_SPLIT / (CARD_WIDTH - CARD_SPLIT)
+    title_shift = (
+        "" if left else
+        f' style="transform-box:view-box;transform:translateX(-{title_offset:.6f}%)"'
     )
-    status_size = (8 if count >= 100 else 9) if left else 11
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">\n'
         '  <style>\n'
@@ -138,9 +137,9 @@ def card_slice(owner, name, status, label, count):
         f'height="{CARD_HEIGHT - 7}" rx="10"/>\n'
         f'{logo}'
         '  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">\n'
-        f'{heading}'
-        f'    <text class="{status if count else "empty"}" x="4" '
-        f'y="50" font-size="{status_size}">{label} {count}</text>\n'
+        f'    <text class="title" x="46" y="28" font-size="12"{title_shift}>{escape(title)}</text>\n'
+        f'    <text class="{status if count else "empty"}" x="{11 if left else 7}" '
+        f'y="50" font-size="11">{label} {count}</text>\n'
         '  </g>\n</svg>\n'
     )
 
