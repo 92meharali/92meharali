@@ -150,13 +150,14 @@ def render_grid(merged, opened, badges):
             '    </td>'
         )
 
-    rows = [
-        "  <tr>\n" + "\n".join(cards[index:index + 3]) + "\n  </tr>"
+    # GitHub shades every second row within each tbody.
+    row_groups = [
+        "  <tbody><tr>\n" + "\n".join(cards[index:index + 3]) + "\n  </tr></tbody>"
         for index in range(0, len(cards), 3)
     ]
-    if not rows:
+    if not row_groups:
         return ""
-    return "\n<table>\n" + "\n".join(rows) + "\n</table>\n"
+    return "\n<table>\n" + "\n".join(row_groups) + "\n</table>\n"
 
 
 def main():
