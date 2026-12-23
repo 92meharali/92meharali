@@ -2,6 +2,7 @@ import json
 import subprocess
 from html import escape
 from pathlib import Path
+from urllib.parse import urlencode
 
 
 AUTHOR = "92meharali"
@@ -37,11 +38,15 @@ def github_api(*args):
     return json.loads(subprocess.check_output(["gh", "api", *args], text=True))
 
 
+def pull_request_query(status, qualifiers):
+    return f"author:{AUTHOR} is:pr is:public is:{status} {qualifiers}"
+
+
 def search_pull_requests(status, qualifiers):
-    query = f"author:{AUTHOR} is:pr is:public is:{status} {qualifiers}"
     pages = github_api(
         "--method", "GET", "--paginate", "--slurp", "search/issues",
-        "-f", f"q={query}", "-f", "sort=created", "-F", "per_page=100",
+        "-f", f"q={pull_request_query(status, qualifiers)}",
+        "-f", "sort=created", "-F", "per_page=100",
     )
     results = [item for page in pages for item in page["items"]]
     if any(
@@ -79,7 +84,24 @@ def eligible_repositories(pull_requests):
     return eligible
 
 
-def render_section(heading, pull_requests):
+def card_url(status, owner, pull_requests):
+    if len(pull_requests) == 1:
+        return pull_requests[0]["html_url"]
+    repositories = sorted({repository(pr) for pr in pull_requests})
+    scopes = []
+    if status == "open":
+        scopes.append("draft:false")
+    elif owner not in PROJECTS:
+        scopes.append(f"merged:>={DISCOVERY_START}")
+    if len(repositories) == 1:
+        query = pull_request_query(status, " ".join(scopes)).strip()
+        return f"https://github.com/{repositories[0]}/pulls?" + urlencode({"q": query})
+    scopes.extend(f"repo:{slug}" for slug in repositories)
+    query = pull_request_query(status, " ".join(scopes))
+    return "https://github.com/search?" + urlencode({"q": query, "type": "pullrequests"})
+
+
+def render_section(heading, status, pull_requests):
     if not pull_requests:
         return ""
     groups = {}
@@ -87,17 +109,28 @@ def render_section(heading, pull_requests):
         slug = repository(pr)
         owner = slug.split("/")[0].lower()
         name = PROJECTS.get(owner, slug)
-        url = escape(pr["html_url"], quote=True)
-        title = escape(" ".join(pr["title"].splitlines())).replace("@", "&#64;")
-        link = f'<a href="{url}">#{pr["number"]}</a>'
-        groups.setdefault((owner, name), []).append(f"{link} {title}")
+        groups.setdefault((owner, name), []).append(pr)
+
+    cards = []
+    for (owner, name), prs in groups.items():
+        url = escape(card_url(status, owner, prs), quote=True)
+        logo = LOGOS.get(owner, DEFAULT_LOGO)
+        count = "1 PR" if len(prs) == 1 else f"{len(prs)} PRs"
+        cards.append(
+            '    <td align="center" valign="top" width="140">\n'
+            f'      <a href="{url}">\n'
+            f'        <img src="{logo}" width="28" height="28" alt=""><br>\n'
+            f'        <strong>{escape(name)}</strong><br>\n'
+            f'        <sub>{count}</sub>\n'
+            '      </a>\n'
+            '    </td>'
+        )
+
     rows = [
-        f'<p><img src="{LOGOS.get(owner, DEFAULT_LOGO)}" width="18" height="18" '
-        f'valign="middle" alt="">&nbsp; <strong>{escape(name)}</strong><br>\n'
-        + "<br>\n".join(links) + "\n</p>"
-        for (owner, name), links in groups.items()
+        "  <tr>\n" + "\n".join(cards[index:index + 3]) + "\n  </tr>"
+        for index in range(0, len(cards), 3)
     ]
-    return f"\n#### {heading}\n\n" + "\n\n".join(rows) + "\n"
+    return f"\n#### {heading}\n\n<table>\n" + "\n".join(rows) + "\n</table>\n"
 
 
 def main():
@@ -116,8 +149,8 @@ def main():
         if not pr["draft"] and pr["id"] not in merged and repository(pr) in eligible
     ]
     readme = "### Open-source contributions\n"
-    readme += render_section("Merged", merged.values())
-    readme += render_section("Under review", under_review)
+    readme += render_section("Merged", "merged", merged.values())
+    readme += render_section("Under review", "open", under_review)
     Path("README.md").write_text(readme, encoding="utf-8")
 
 
