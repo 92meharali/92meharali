@@ -16,12 +16,13 @@ PROJECTS = {
     "microsoft": "Microsoft",
     "quantinuum": "Quantinuum",
 }
-REPOSITORY_NAMES = {"nuqs-org/nuqs": "Nuqs"}
+FEATURED_REPOSITORIES = {"nuqs-org/nuqs": "Nuqs"}
 HIDDEN_REPOSITORIES = {"stfc/qiskit-machine-learning"}
 FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
 CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 74
+DESKTOP_CARD_WIDTH = 24.5
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
 
@@ -83,7 +84,11 @@ def card_url(status, owner, pull_requests, repositories):
     scopes = []
     if status == "open" and not any(pr["draft"] for pr in pull_requests):
         scopes.append("draft:false")
-    elif status == "merged" and owner not in PROJECTS:
+    elif (
+        status == "merged"
+        and owner not in PROJECTS
+        and not all(slug.lower() in FEATURED_REPOSITORIES for slug in repositories)
+    ):
         scopes.append(f"merged:>={DISCOVERY_START}")
     if len(repositories) == 1:
         query = pull_request_query(status, " ".join(scopes)).strip()
@@ -131,7 +136,7 @@ def render_grid(merged, opened, images):
         for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
             slug = repository(pr)
             owner = slug.split("/")[0].lower()
-            name = PROJECTS.get(owner, REPOSITORY_NAMES.get(slug.lower(), slug))
+            name = PROJECTS.get(owner, FEATURED_REPOSITORIES.get(slug.lower(), slug))
             groups.setdefault((owner, name), {"merged": [], "open": []})[status].append(pr)
 
     cards = []
@@ -153,19 +158,25 @@ def render_grid(merged, opened, images):
             path = CARD_DIR / f"{key}-{status}.svg"
             images[path] = (
                 f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{CARD_HEIGHT}" '
-                f'viewBox="{x} 0 {width} {CARD_HEIGHT}">\n{contents}</svg>\n'
+                f'viewBox="{x} 0 {width} {CARD_HEIGHT}" preserveAspectRatio="none">\n'
+                f'{contents}</svg>\n'
             )
             url = escape(card_url(status, owner, by_status[status], repositories), quote=True)
             alt = escape(f"{name}, {count} {label.lower()}", quote=True)
+            desktop_width = DESKTOP_CARD_WIDTH * width / CARD_WIDTH
+            src = path.as_posix()
             links.append(
-                f'<a href="{url}"><img src="{path.as_posix()}" width="{width}" '
-                f'height="{CARD_HEIGHT}" alt="{alt}"></a>'
+                f'<a href="{url}"><picture>'
+                f'<source media="(max-width: 1000px)" srcset="{src}" '
+                f'width="{width}" height="{CARD_HEIGHT}">'
+                f'<img src="{src}" width="{desktop_width:.3f}%" '
+                f'height="{CARD_HEIGHT}" alt="{alt}"></picture></a>'
             )
         # Group the two links so narrow viewports wrap whole cards.
         cards.append("<ruby>" + "".join(links) + "<rt></rt></ruby>")
     if not cards:
         return ""
-    return "\n<p>\n" + "\n".join(cards) + "\n</p>\n"
+    return '\n<p align="center">\n' + "\n".join(cards) + "\n</p>\n"
 
 
 def main():
@@ -178,7 +189,12 @@ def main():
         "merged", f"-user:{AUTHOR} merged:>={DISCOVERY_START}"
     )
     eligible = eligible_repositories(opened + discovered_merges)
-    merged = {pr["id"]: pr for pr in search_pull_requests("merged", organizations)}
+    featured_repos = " ".join(f"repo:{slug}" for slug in FEATURED_REPOSITORIES)
+    historical_merges = (
+        search_pull_requests("merged", organizations)
+        + search_pull_requests("merged", featured_repos)
+    )
+    merged = {pr["id"]: pr for pr in historical_merges}
     merged.update(
         (pr["id"], pr) for pr in discovered_merges if repository(pr) in eligible
     )

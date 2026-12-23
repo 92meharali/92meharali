@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="65" viewBox="74 0 96 65">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="65" viewBox="74 0 96 65" preserveAspectRatio="none">
   <style>
     .surface{fill:#f6f8fa;stroke:#d8dee4}.title{fill:#1f2328}.merged{fill:#1a6349}.open{fill:#544180}.empty{fill:#59636e}
     @media (prefers-color-scheme: dark){.surface{fill:#161b22;stroke:#30363d}.title{fill:#e6edf3}.merged{fill:#7ee2ba}.open{fill:#c5b1ff}.empty{fill:#a0aab5}}
