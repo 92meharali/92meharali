@@ -16,7 +16,8 @@ PROJECTS = {
     "microsoft": "Microsoft",
     "quantinuum": "Quantinuum",
 }
-HIDDEN_REPOSITORIES = {"nuqs-org/nuqs", "stfc/qiskit-machine-learning"}
+REPOSITORY_NAMES = {"nuqs-org/nuqs": "Nuqs"}
+HIDDEN_REPOSITORIES = {"stfc/qiskit-machine-learning"}
 FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
@@ -130,7 +131,7 @@ def render_grid(merged, opened, images):
         for pr in sorted(pull_requests, key=lambda item: item["created_at"], reverse=True):
             slug = repository(pr)
             owner = slug.split("/")[0].lower()
-            name = PROJECTS.get(owner, slug)
+            name = PROJECTS.get(owner, REPOSITORY_NAMES.get(slug.lower(), slug))
             groups.setdefault((owner, name), {"merged": [], "open": []})[status].append(pr)
 
     cards = []
