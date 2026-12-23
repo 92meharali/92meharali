@@ -106,9 +106,18 @@ def logo_data(owner):
     return f"data:{mime};base64,{b64encode(path.read_bytes()).decode('ascii')}"
 
 
-def card_contents(owner, name, labels):
+def card_slice(owner, name, status, label, count):
     title = name if len(name) <= 21 else name[:20].rstrip() + "…"
+    left = status == "merged"
+    surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
+    title_offset = 100 * CARD_SPLIT / (CARD_WIDTH - CARD_SPLIT)
+    title_shift = "" if left else f' style="transform:translateX(-{title_offset:.6f}%)"'
+    logo = (
+        f'  <image x="9" y="8" width="30" height="30" href="{logo_data(owner)}"/>\n'
+        if left else ""
+    )
     return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">\n'
         '  <style>\n'
         '    .surface{fill:#f6f8fa;stroke:#d8dee4}.title{fill:#1f2328}'
         '.merged{fill:#1a6349}.open{fill:#544180}.empty{fill:#59636e}\n'
@@ -116,17 +125,14 @@ def card_contents(owner, name, labels):
         '.surface{fill:#161b22;stroke:#30363d}.title{fill:#e6edf3}'
         '.merged{fill:#7ee2ba}.open{fill:#c5b1ff}.empty{fill:#a0aab5}}\n'
         '  </style>\n'
-        f'  <rect class="surface" x="0.5" y="2.5" width="{CARD_WIDTH - 1}" '
+        f'  <rect class="surface" style="x:{surface_x}" y="2.5" width="200%" '
         f'height="{CARD_HEIGHT - 7}" rx="10"/>\n'
-        f'  <image x="10" y="10" width="26" height="26" href="{logo_data(owner)}"/>\n'
+        f'{logo}'
         '  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">\n'
-        f'    <text class="title" x="44" y="28" font-size="12">{escape(title)}</text>\n'
-        + "".join(
-            f'    <text class="{status if count else "empty"}" x="{x}" y="50" '
-            f'font-size="11">{label} {count}</text>\n'
-            for (status, label, count), x in zip(labels, (11, CARD_SPLIT + 7))
-        )
-        + "  </g>\n"
+        f'    <text class="title" x="46" y="28" font-size="12"{title_shift}>{escape(title)}</text>\n'
+        f'    <text class="{status if count else "empty"}" x="{11 if left else 7}" '
+        f'y="50" font-size="11">{label} {count}</text>\n'
+        '  </g>\n</svg>\n'
     )
 
 
@@ -148,19 +154,14 @@ def render_grid(merged, opened, images):
         if any(pr["draft"] for pr in opens):
             open_label = "Draft" if all(pr["draft"] for pr in opens) else "Open"
         labels = (("merged", "Merged", len(by_status["merged"])), ("open", open_label, len(opens)))
-        contents = card_contents(owner, name, labels)
         key = owner if owner in PROJECTS else min(repositories).lower().replace("/", "--")
         links = []
         # Two SVG viewports form one card while giving each count its own HTML link.
-        for (status, label, count), (x, width) in zip(
-            labels, ((0, CARD_SPLIT), (CARD_SPLIT, CARD_WIDTH - CARD_SPLIT))
+        for (status, label, count), width in zip(
+            labels, (CARD_SPLIT, CARD_WIDTH - CARD_SPLIT)
         ):
             path = CARD_DIR / f"{key}-{status}.svg"
-            images[path] = (
-                f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{CARD_HEIGHT}" '
-                f'viewBox="{x} 0 {width} {CARD_HEIGHT}" preserveAspectRatio="none">\n'
-                f'{contents}</svg>\n'
-            )
+            images[path] = card_slice(owner, name, status, label, count)
             url = escape(card_url(status, owner, by_status[status], repositories), quote=True)
             alt = escape(f"{name}, {count} {label.lower()}", quote=True)
             desktop_width = DESKTOP_CARD_WIDTH * width / CARD_WIDTH
