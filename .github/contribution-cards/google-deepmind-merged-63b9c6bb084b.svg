@@ -3,7 +3,10 @@
     .surface{fill:#f6f8fa;stroke:#d8dee4}.title{fill:#1f2328}.merged{fill:#1a6349}.open{fill:#544180}.empty{fill:#59636e}
     @media (prefers-color-scheme: dark){.surface{fill:#161b22;stroke:#30363d}.title{fill:#e6edf3}.merged{fill:#7ee2ba}.open{fill:#c5b1ff}.empty{fill:#a0aab5}}
   </style>
-  <rect class="surface" style="x:0.5px;width:calc(100% - 1px)" y="2.5" height="58" rx="10"/>
+  <rect class="surface" style="x:0.5px" y="2.5" width="200%" height="58" rx="10"/>
   <image x="9" y="8" width="30" height="30" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDE5MiAxOTIiPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMTkydjE5MkgweiIvPjxnIGZpbGw9IiM0Mjg1RjQiPjxwYXRoIGQ9Ik0xMzMuNTIgMTYuMzlDMTIyLjUyIDExLjE3IDEwOS40MyA4IDk3IDggNTkuNDggOCAzNy4wNCAzOS4wNiAzOS40NSA2OS40YzEuMDkgMTMuNzMgNy44MyAyNy4wMiAxOC45OCAzNy40IDQuMTQgMy44NCA4LjYyIDcuMDQgMTMuMjYgOS41M2EzMS40ODIgMzEuNDgyIDAgMCAxLTYuOTgtMTUuMTlDNjIuMjIgODUuODkgNzIuMjggNjMuNDUgOTggNjMuNDVjMjcuNjYgMCA1OC4xNCAyNi4zMSA2MC42OSA1OC42NCAxLjU4IDE5Ljc3LTUuOTMgMzcuNjEtMTguNiA1MC4wNEMxNjYuMzcgMTU2LjkgMTg0IDEyOC41IDE4NCA5NmMwLTM1LjE3LTIwLjY1LTY1LjUzLTUwLjQ4LTc5LjYxeiIvPjxwYXRoIGQ9Ik0xNTIuNTUgMTIyLjZjLTEuMDktMTMuNzMtNy44My0yNy4wMi0xOC45OC0zNy40LTQuMTQtMy44NC04LjYyLTcuMDQtMTMuMjYtOS41MyAzLjU4IDQuMjUgNi4wNCA5LjQ3IDYuOTggMTUuMTkgMi40OSAxNS4yNS03LjU3IDM3LjY5LTMzLjI5IDM3LjY5LTI3LjY2IDAtNTguMTQtMjYuMzEtNjAuNjktNTguNjQtMS41OC0xOS43NyA1LjkzLTM3LjYxIDE4LjYtNTAuMDRDMjUuNjMgMzUuMSA4IDYzLjUgOCA5NmMwIDM1LjE3IDIwLjY1IDY1LjUzIDUwLjQ4IDc5LjYxIDExIDUuMjIgMjQuMDggOC4zOSAzNi41MiA4LjM5IDM3LjUyIDAgNTkuOTYtMzEuMDYgNTcuNTUtNjEuNHoiLz48L2c+PC9zdmc+Cg=="/>
-  <text class="title" x="46" y="28" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="600">Google DeepMind</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">
+    <text class="title" x="46" y="28" font-size="12">Google DeepMind</text>
+    <text class="empty" x="11" y="50" font-size="11">Merged 0</text>
+  </g>
 </svg>

@@ -23,7 +23,6 @@ FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
 CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 74
-HEADER_HEIGHT = 39
 DESKTOP_CARD_WIDTH = 24.5
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
@@ -108,7 +107,29 @@ def logo_data(owner):
     return f"data:{mime};base64,{b64encode(path.read_bytes()).decode('ascii')}"
 
 
-def card_artwork(surface_x, surface_y, surface_width, contents):
+def card_slice(owner, name, status, label, count):
+    left = status == "merged"
+    surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
+    logo_size = 38 if owner == "nasa" else 30
+    logo_x, logo_y = 24 - logo_size // 2, 23 - logo_size // 2
+    logo = (
+        f'  <image x="{logo_x}" y="{logo_y}" '
+        f'width="{logo_size}" height="{logo_size}" '
+        f'href="{logo_data(owner)}"/>\n'
+        if left else ""
+    )
+    title = name if len(name) <= 21 else name[:20].rstrip() + "…"
+    title_offset = 100 * CARD_SPLIT / (CARD_WIDTH - CARD_SPLIT)
+    heading = (
+        '<text class="title" x="46" y="28" font-size="12">'
+        f'{escape(title)}</text>'
+    )
+    if not left:
+        # A native SVG viewport offset works in Safari as well as Chromium.
+        heading = (
+            f'<svg x="-{title_offset:.6f}%" width="200%" height="100%" overflow="visible">'
+            f'{heading}</svg>'
+        )
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">\n'
         '  <style>\n'
@@ -118,49 +139,14 @@ def card_artwork(surface_x, surface_y, surface_width, contents):
         '.surface{fill:#161b22;stroke:#30363d}.title{fill:#e6edf3}'
         '.merged{fill:#7ee2ba}.open{fill:#c5b1ff}.empty{fill:#a0aab5}}\n'
         '  </style>\n'
-        f'  <rect class="surface" style="x:{surface_x};width:{surface_width}" y="{surface_y}" '
+        f'  <rect class="surface" style="x:{surface_x}" y="2.5" width="200%" '
         f'height="{CARD_HEIGHT - 7}" rx="10"/>\n'
-        f'{contents}</svg>\n'
-    )
-
-
-def card_header(owner, name):
-    logo_size = 38 if owner == "nasa" else 30
-    logo_x, logo_y = 24 - logo_size // 2, 23 - logo_size // 2
-    title = name if len(name) <= 21 else name[:20].rstrip() + "…"
-    contents = (
-        f'  <image x="{logo_x}" y="{logo_y}" width="{logo_size}" height="{logo_size}" '
-        f'href="{logo_data(owner)}"/>\n'
-        '  <text class="title" x="46" y="28" font-size="12" '
-        'font-family="Arial, Helvetica, sans-serif" font-weight="600">'
-        f'{escape(title)}</text>\n'
-    )
-    return card_artwork("0.5px", 2.5, "calc(100% - 1px)", contents)
-
-
-def card_status(status, label, count):
-    left = status == "merged"
-    surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
-    contents = (
+        f'{logo}'
+        '  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">\n'
+        f'    {heading}\n'
         f'    <text class="{status if count else "empty"}" x="{11 if left else 7}" '
-        f'y="{50 - HEADER_HEIGHT}" font-size="11" '
-        f'font-family="Arial, Helvetica, sans-serif" font-weight="600">{label} {count}</text>\n'
-    )
-    return card_artwork(surface_x, 2.5 - HEADER_HEIGHT, "200%", contents)
-
-
-def card_link(images, key, svg, url, alt, width, height):
-    # New artwork gets a new URL, so cached pieces cannot mix with revised ones.
-    revision = sha256(svg.encode("utf-8")).hexdigest()[:12]
-    path = CARD_DIR / f"{key}-{revision}.svg"
-    images[path] = svg
-    desktop_width = DESKTOP_CARD_WIDTH * width / CARD_WIDTH
-    src = path.as_posix()
-    return (
-        f'<a href="{escape(url, quote=True)}"><picture>'
-        f'<source media="(max-width: 1000px)" srcset="{src}" width="{width}" height="{height}">'
-        f'<img src="{src}" width="{desktop_width:.3f}%" height="{height}" '
-        f'alt="{escape(alt, quote=True)}"></picture></a>'
+        f'y="50" font-size="11">{label} {count}</text>\n'
+        '  </g>\n</svg>\n'
     )
 
 
@@ -184,28 +170,31 @@ def render_grid(merged, opened, images):
         labels = (("merged", "Merged", len(by_status["merged"])), ("open", open_label, len(opens)))
         key = owner if owner in PROJECTS else min(repositories).lower().replace("/", "--")
         links = []
-        # Each count has its own HTML link. The project name lives only in the header.
+        # Two SVG viewports form one card while giving each count its own HTML link.
         for (status, label, count), width in zip(
             labels, (CARD_SPLIT, CARD_WIDTH - CARD_SPLIT)
         ):
+            svg = card_slice(owner, name, status, label, count)
+            # New artwork gets a new URL, so cached halves cannot mix with revised ones.
+            revision = sha256(svg.encode("utf-8")).hexdigest()[:12]
+            path = CARD_DIR / f"{key}-{status}-{revision}.svg"
+            images[path] = svg
+            url = escape(card_url(status, owner, by_status[status], repositories), quote=True)
+            alt = escape(f"{name}, {count} {label.lower()}", quote=True)
+            desktop_width = DESKTOP_CARD_WIDTH * width / CARD_WIDTH
+            src = path.as_posix()
             links.append(
-                card_link(
-                    images, f"{key}-{status}", card_status(status, label, count),
-                    card_url(status, owner, by_status[status], repositories),
-                    f"{name}, {count} {label.lower()}", width, CARD_HEIGHT - HEADER_HEIGHT,
-                )
+                f'<a href="{url}"><picture>'
+                f'<source media="(max-width: 1000px)" srcset="{src}" '
+                f'width="{width}" height="{CARD_HEIGHT}">'
+                f'<img src="{src}" width="{desktop_width:.3f}%" '
+                f'height="{CARD_HEIGHT}" alt="{alt}"></picture></a>'
             )
-        primary_status = "open" if opens else "merged"
-        header = card_link(
-            images, f"{key}-header", card_header(owner, name),
-            card_url(primary_status, owner, by_status[primary_status], repositories),
-            name, CARD_WIDTH, HEADER_HEIGHT,
-        )
-        # GitHub preserves ruby groups, which keep each header above its two counts.
-        cards.append("<ruby>" + "".join(links) + f"<rt>{header}</rt></ruby>")
+        # Group the two links so narrow viewports wrap whole cards.
+        cards.append("<ruby>" + "".join(links) + "<rt></rt></ruby>")
     if not cards:
         return ""
-    return '\n<p align="center"><br>\n' + "\n".join(cards) + "\n</p>\n"
+    return '\n<p align="center">\n' + "\n".join(cards) + "\n</p>\n"
 
 
 def main():
