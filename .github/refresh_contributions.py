@@ -1,6 +1,7 @@
 import json
 import subprocess
 from base64 import b64encode
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -21,7 +22,7 @@ HIDDEN_REPOSITORIES = {"stfc/qiskit-machine-learning"}
 FEATURED_DRAFTS = {("microsoft/qdk", 4545)}
 CARD_DIR = Path(".github/contribution-cards")
 LOGO_DIR = Path(".github/contribution-logos")
-CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 62
+CARD_WIDTH, CARD_HEIGHT, CARD_SPLIT = 170, 65, 54
 DESKTOP_CARD_WIDTH = 24.5
 DISCOVERY_START = "2026-12-23T19:28:08+00:00"
 SPDX_LICENSES = "repos/spdx/license-list-data/contents/json/licenses.json?ref=v3.29.0"
@@ -110,18 +111,20 @@ def card_slice(owner, name, status, label, count):
     left = status == "merged"
     surface_x = "0.5px" if left else "calc(-100% - 0.5px)"
     logo_size = 38 if owner == "nasa" else 30
-    logo_x, logo_y = 29 - logo_size // 2, 23 - logo_size // 2
+    logo_y = 23 - logo_size // 2
     logo = (
-        f'  <image x="{logo_x}" y="{logo_y}" width="{logo_size}" height="{logo_size}" '
+        f'  <image style="x:calc(100% - {logo_size + 3}px)" y="{logo_y}" '
+        f'width="{logo_size}" height="{logo_size}" '
         f'href="{logo_data(owner)}"/>\n'
         if left else ""
     )
     title = name if len(name) <= 17 else name[:16].rstrip() + "…"
     title_size = 11 if len(title) > 14 else 12
     heading = (
-        f'    <text class="title" x="6" y="28" font-size="{title_size}">{escape(title)}</text>\n'
+        f'    <text class="title" x="4" y="28" font-size="{title_size}">{escape(title)}</text>\n'
         if not left else ""
     )
+    status_size = (9 if count >= 100 else 10) if left else 11
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">\n'
         '  <style>\n'
@@ -136,8 +139,8 @@ def card_slice(owner, name, status, label, count):
         f'{logo}'
         '  <g font-family="Arial, Helvetica, sans-serif" font-weight="600">\n'
         f'{heading}'
-        f'    <text class="{status if count else "empty"}" x="{7 if left else 6}" '
-        f'y="50" font-size="11">{label} {count}</text>\n'
+        f'    <text class="{status if count else "empty"}" x="4" '
+        f'y="50" font-size="{status_size}">{label} {count}</text>\n'
         '  </g>\n</svg>\n'
     )
 
@@ -166,8 +169,11 @@ def render_grid(merged, opened, images):
         for (status, label, count), width in zip(
             labels, (CARD_SPLIT, CARD_WIDTH - CARD_SPLIT)
         ):
-            path = CARD_DIR / f"{key}-{status}.svg"
-            images[path] = card_slice(owner, name, status, label, count)
+            svg = card_slice(owner, name, status, label, count)
+            # New artwork gets a new URL, so cached halves cannot mix with revised ones.
+            revision = sha256(svg.encode("utf-8")).hexdigest()[:12]
+            path = CARD_DIR / f"{key}-{status}-{revision}.svg"
+            images[path] = svg
             url = escape(card_url(status, owner, by_status[status], repositories), quote=True)
             alt = escape(f"{name}, {count} {label.lower()}", quote=True)
             desktop_width = DESKTOP_CARD_WIDTH * width / CARD_WIDTH
